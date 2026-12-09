@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>11. Sınıf Biyoloji | Sinir Sistemi Testi</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--text:#172033;--muted:#64748b;--accent:#536dfe;--good:#16834a;--bad:#d23b48}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#edf2ff,#f7f9fc);font-family:Arial,sans-serif;color:var(--text);padding:24px 14px}
+.container{max-width:760px;margin:auto}
+header{text-align:center;margin:12px 0 24px}
+.badge{display:inline-block;background:#e5eaff;color:#4056d6;padding:7px 12px;border-radius:20px;font-size:13px;font-weight:bold}
+h1{font-size:clamp(26px,5vw,36px);margin:14px 0 8px}
+.subtitle{color:var(--muted);margin:0}
+.progress-wrap{height:9px;background:#e2e8f0;border-radius:10px;overflow:hidden;margin:20px 0}
+#progress{height:100%;width:0;background:var(--accent);transition:width .25s}
+.card{background:var(--card);border-radius:18px;padding:24px;margin:16px 0;box-shadow:0 8px 28px #25345b12;border:1px solid #e8edf5}
+.topline{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-bottom:14px}
+.question{font-size:19px;line-height:1.45;font-weight:700;margin:0 0 18px}
+.option{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1.5px solid #e2e8f0;border-radius:12px;margin:10px 0;cursor:pointer;transition:.15s}
+.option:hover{border-color:#9aa9ff;background:#f8f9ff}
+.option input{margin-top:3px;accent-color:var(--accent);transform:scale(1.15)}
+.option.selected{border-color:var(--accent);background:#f1f3ff}
+.option.correct{border-color:var(--good);background:#edfff4}
+.option.wrong{border-color:var(--bad);background:#fff1f2}
+.feedback{display:none;margin-top:14px;padding:12px;border-radius:10px;font-size:14px;line-height:1.45}
+.feedback.show{display:block}
+.feedback.good{background:#edfff4;color:#12683c}
+.feedback.bad{background:#fff1f2;color:#a52632}
+.buttons{display:flex;gap:10px;justify-content:space-between;margin-top:20px;flex-wrap:wrap}
+button{border:0;border-radius:11px;padding:12px 18px;font-size:15px;font-weight:bold;cursor:pointer}
+.primary{background:var(--accent);color:white}
+.secondary{background:#e9edf5;color:#334155}
+button:disabled{opacity:.45;cursor:not-allowed}
+#result{display:none;text-align:center}
+.score{font-size:46px;font-weight:800;color:var(--accent);margin:12px}
+.small{color:var(--muted);font-size:14px}
+@media(max-width:520px){.card{padding:18px}.question{font-size:17px}.buttons button{flex:1}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <span class="badge">11. SINIF • BİYOLOJİ</span>
+  <h1>Sinir Sistemi Testi</h1>
+  <p class="subtitle">10 soru • Her soruda 4 seçenek • Cevaplarını seç ve sonucunu gör.</p>
+</header>
+<div class="progress-wrap"><div id="progress"></div></div>
+<main id="quiz">
+  <section class="card">
+    <div class="topline"><span id="counter">Soru 1 / 10</span><span id="answered">0 / 10 cevaplandı</span></div>
+    <p class="question" id="question"></p>
+    <div id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="buttons">
+      <button class="secondary" id="prev">← Önceki</button>
+      <button class="primary" id="next">Sonraki →</button>
+    </div>
+  </section>
+</main>
+<section class="card" id="result">
+  <span class="badge">TEST TAMAMLANDI</span>
+  <h2>Sonucun</h2>
+  <div class="score" id="score"></div>
+  <p id="resultText"></p>
+  <p class="small" id="details"></p>
+  <button class="primary" onclick="restart()">Tekrar çöz</button>
+</section>
+</div>
+<script>
+const questions = [
+ {q:"Sinir sisteminin temel yapısal ve işlevsel birimi hangisidir?",a:["Nöron","Nefron","Alveol","Osteosit"],c:0,e:"Nöronlar, sinir sisteminde uyarıları alan ve ileten temel hücrelerdir."},
+ {q:"Nöronda hücre gövdesinden çıkan ve uyarıları hücre gövdesine doğru taşıyan uzantılar hangileridir?",a:["Akson","Dendrit","Miyelin kılıf","Sinaptik kesecik"],c:1,e:"Dendritler uyarıları hücre gövdesine doğru taşır. Akson ise hücre gövdesinden uzaklaştırır."},
+ {q:"Merkezi sinir sistemi hangi yapılardan oluşur?",a:["Beyin ve omurilik","Beyin ve sinirler","Omurilik ve duyu organları","Beyincik ve çevresel sinirler"],c:0,e:"Merkezi sinir sistemi beyin ve omurilikten oluşur."},
+ {q:"Denge ve kas hareketlerinin koordinasyonunda görevli beyin bölümü hangisidir?",a:["Talamus","Hipotalamus","Beyincik","Omurilik soğanı"],c:2,e:"Beyincik, hareketlerin uyumlu gerçekleşmesine ve dengenin korunmasına yardımcı olur."},
+ {q:"Solunum, dolaşım ve yutma gibi yaşamsal olayların düzenlenmesinde hangi yapı görevlidir?",a:["Uç beyin","Beyincik","Omurilik soğanı","Hipofiz"],c:2,e:"Omurilik soğanı; solunum, kalp atışı ve yutma gibi istemsiz olayların düzenlenmesinde rol oynar."},
+ {q:"Aşağıdakilerden hangisi çevresel sinir sisteminin bir parçasıdır?",a:["Omurilik","Beyin","Beyincik","Somatik sinirler"],c:3,e:"Somatik sinir sistemi, çevresel sinir sisteminin bir bölümüdür."},
+ {q:"İç organların çalışmasını düzenleyen otonom sinir sistemi hangi iki bölümden oluşur?",a:["Duyu ve motor","Sempatik ve parasempatik","Merkezi ve çevresel","Somatik ve duyu"],c:1,e:"Otonom sinir sistemi sempatik ve parasempatik bölümlerden oluşur."},
+ {q:"Refleks davranışlarının çoğunda, beyin yerine öncelikli olarak hangi yapı görev alır?",a:["Omurilik","Beyincik","Talamus","Uç beyin"],c:0,e:"Birçok basit refleksin merkezi omuriliktir. Bazı reflekslerde beyin sapı da görev alabilir."},
+ {q:"İki nöron arasında ya da nöron ile hedef hücre arasında iletişimin gerçekleştiği bağlantı bölgesine ne denir?",a:["Dendrit","Sinaps","Akson tepesi","Miyelin"],c:1,e:"Sinaps, sinir hücreleri arasında veya nöronla hedef hücre arasında iletişimin kurulduğu bölgedir."},
+ {q:"Miyelin kılıfın temel görevlerinden biri aşağıdakilerden hangisidir?",a:["Hormon üretmek","Uyarı iletimini hızlandırmak","Kanı temizlemek","Kasılmayı doğrudan başlatmak"],c:1,e:"Miyelin kılıf aksonu yalıtır ve sinirsel iletimin daha hızlı gerçekleşmesini sağlar."}
+];
+let current=0;
+const answers=Array(questions.length).fill(null);
+const checked=Array(questions.length).fill(false);
+const $=id=>document.getElementById(id);
+function render(){
+ const item=questions[current];
+ $("counter").textContent=`Soru ${current+1} / ${questions.length}`;
+ $("answered").textContent=`${answers.filter(x=>x!==null).length} / ${questions.length} cevaplandı`;
+ $("progress").style.width=`${answers.filter(x=>x!==null).length/questions.length*100}%`;
+ $("question").textContent=item.q;
+ $("options").innerHTML="";
+ item.a.forEach((opt,i)=>{
+   const label=document.createElement("label");
+   label.className="option"+(answers[current]===i?" selected":"");
+   if(checked[current]&&i===item.c) label.classList.add("correct");
+   if(checked[current]&&answers[current]===i&&i!==item.c) label.classList.add("wrong");
+   label.innerHTML=`<input type="radio" name="answer" value="${i}" ${answers[current]===i?"checked":""} ${checked[current]?"disabled":""}><span><b>${String.fromCharCode(65+i)})</b> ${opt}</span>`;
+   label.addEventListener("click",()=>{
+     if(checked[current]) return;
+     answers[current]=i; render();
+   });
+   $("options").appendChild(label);
+ });
+ const fb=$("feedback");
+ if(checked[current]){
+   fb.className="feedback show "+(answers[current]===item.c?"good":"bad");
+   fb.textContent=(answers[current]===item.c?"Doğru cevap! ":"Yanlış cevap. ")+item.e;
+ }else{fb.className="feedback";fb.textContent=""}
+ $("prev").disabled=current===0;
+ $("next").textContent=current===questions.length-1?"Testi bitir":"Sonraki →";
+}
+$("prev").onclick=()=>{if(current>0){current--;render()}};
+$("next").onclick=()=>{
+ if(current<questions.length-1){current++;render();return}
+ if(answers.some(x=>x===null)){const first=answers.findIndex(x=>x===null);current=first;render();$("feedback").className="feedback show bad";$("feedback").textContent="Testi bitirmek için önce tüm soruları cevapla.";return}
+ finish();
+};
+function finish(){
+ const correct=answers.filter((a,i)=>a===questions[i].c).length;
+ $("quiz").style.display="none";$("result").style.display="block";
+ $("score").textContent=`${correct} / ${questions.length}`;
+ $("resultText").textContent=correct>=8?"Harika! Konuyu oldukça iyi öğrenmişsin.":correct>=5?"Güzel gidiyorsun. Yanlışlarına tekrar göz atabilirsin.":"Biraz daha tekrar yapıp testi yeniden deneyebilirsin.";
+ $("details").textContent=`${questions.length-correct} yanlış cevap`;
+ $("progress").style.width="100%";
+}
+function restart(){answers.fill(null);checked.fill(false);current=0;$("quiz").style.display="block";$("result").style.display="none";render()}
+render();
+</script>
+</body>
+</html>
